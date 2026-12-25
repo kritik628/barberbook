@@ -1,0 +1,175 @@
+// This file describes our database tables.
+// Prisma reads it and gives us functions like prisma.booking.create().
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// The 4 role-based access levels.
+enum Role {
+  CUSTOMER
+  BARBER
+  SHOP_OWNER
+  PLATFORM_ADMIN
+}
+
+enum ShopStatus {
+  PENDING // waiting for the platform admin to approve
+  ACTIVE
+  SUSPENDED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT // slot is held while the customer pays online
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  EXPIRED // customer did not pay in time, slot is free again
+}
+
+enum PaymentMode {
+  AT_SHOP
+  ONLINE
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  REFUND_DUE // money came after the slot was lost, so it must be returned
+}
+
+// One Shop = one "tenant". Most tables below carry a shopId.
+model Shop {
+  id             Int        @id @default(autoincrement())
+  name           String
+  slug           String     @unique // used in the link, e.g. /shop/royal-cuts
+  address        String
+  city           String
+  phone          String
+  status         ShopStatus @default(PENDING)
+  onlinePayments Boolean    @default(false)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+
+  users    User[]
+  barbers  Barber[]
+  services Service[]
+  hours    ShopHours[]
+  bookings Booking[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  phone        String   @unique // people log in with their phone number
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  shopId       Int? // empty for customers and the platform admin
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  shop     Shop?     @relation(fields: [shopId], references: [id])
+  barber   Barber?
+  bookings Booking[]
+}
+
+model Barber {
+  id     Int     @id @default(autoincrement())
+  shopId Int
+  userId Int?    @unique // the login of this barber
+  name   String
+  active Boolean @default(true)
+
+  shop     Shop      @relation(fields: [shopId], references: [id])
+  user     User?     @relation(fields: [userId], references: [id])
+  bookings Booking[]
+  timeOff  TimeOff[]
+}
+
+model Service {
+  id          Int     @id @default(autoincrement())
+  shopId      Int
+  name        String
+  priceInr    Int
+  durationMin Int
+  active      Boolean @default(true)
+
+  shop     Shop      @relation(fields: [shopId], references: [id])
+  bookings Booking[]
+}
+
+// Opening hours: one row per weekday. Times are minutes after midnight (10:00 = 600).
+model ShopHours {
+  shopId   Int
+  weekday  Int // 0 = Sunday ... 6 = Saturday
+  opensAt  Int
+  closesAt Int
+  closed   Boolean @default(false)
+
+  shop Shop @relation(fields: [shopId], references: [id])
+
+  @@id([shopId, weekday])
+}
+
+model TimeOff {
+  id       Int      @id @default(autoincrement())
+  barberId Int
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+  reason   String   @default("")
+
+  barber Barber @relation(fields: [barberId], references: [id])
+
+  @@index([barberId, startsAt])
+}
+
+model Booking {
+  id            Int           @id @default(autoincrement())
+  shopId        Int
+  barberId      Int
+  serviceId     Int
+  customerId    Int? // empty for walk-in customers
+  customerName  String
+  customerPhone String
+  startsAt      DateTime      @db.Timestamptz(3)
+  endsAt        DateTime      @db.Timestamptz(3)
+  status        BookingStatus @default(CONFIRMED)
+  paymentMode   PaymentMode   @default(AT_SHOP)
+  priceInr      Int // price copied at booking time, so later price changes don't affect it
+  holdExpiresAt DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+
+  shop     Shop     @relation(fields: [shopId], references: [id])
+  barber   Barber   @relation(fields: [barberId], references: [id])
+  service  Service  @relation(fields: [serviceId], references: [id])
+  customer User?    @relation(fields: [customerId], references: [id])
+  payment  Payment?
+
+  @@index([shopId, startsAt])
+  @@index([customerId])
+}
+
+model Payment {
+  id                Int           @id @default(autoincrement())
+  bookingId         Int           @unique
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  amountPaise       Int
+  status            PaymentStatus @default(CREATED)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}
+
+// Every Razorpay webhook we have already handled. The id is unique,
+// so the same event can never be handled twice.
+model WebhookEvent {
+  id         String   @id
+  type       String
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+}
