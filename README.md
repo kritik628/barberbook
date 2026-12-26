@@ -2,7 +2,7 @@
 
 Online booking for barber shops. Customers see free slots live and book one. Barbers and shop owners run their day from a phone.
 
-**Live site:** _add your Render link here_
+**Live site:** https://barberbook-u03y.onrender.com
 
 **Try it (demo shop, no real people):** log in with password `demo12345` as
 

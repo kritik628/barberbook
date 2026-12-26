@@ -36,7 +36,7 @@ function ServicesTab({ shop, reloadShop }) {
           <li key={s.id} className={s.active ? "item" : "item off"}>
             <div>
               <strong>{s.name}</strong>
-              <p>₹{s.priceInr} · {s.durationMin} min{!s.active && " · hidden"}</p>
+              <p>₹{s.priceInr}, {s.durationMin} min{!s.active && " (hidden)"}</p>
             </div>
             <div className="actions">
               <button onClick={() => changePrice(s)}>Change price</button>

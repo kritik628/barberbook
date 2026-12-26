@@ -25,7 +25,7 @@ export async function payForBooking(booking, user) {
       currency: "INR",
       name: "BarberBook",
       prefill: { name: user.name, contact: user.phone },
-      theme: { color: "#f5c542" },
+      theme: { color: "#c4242b" },
       modal: { ondismiss: () => resolve(false) },
       // Razorpay gives us 3 values. The SERVER checks the signature, not the browser.
       handler: ({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) =>

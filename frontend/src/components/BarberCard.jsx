@@ -1,12 +1,14 @@
+// Each barber stands at their own mirror
 function BarberCard({ barber, selected, onSelect }) {
   return (
     <button
       type="button"
-      className={selected ? "card selected" : "card"}
+      className={selected ? "barber selected" : "barber"}
       aria-pressed={selected}
       onClick={() => onSelect(barber.id)}
     >
-      <h3>{barber.name}</h3>
+      <span className="mirror" aria-hidden="true">{barber.name[0].toUpperCase()}</span>
+      {barber.name}
     </button>
   );
 }

@@ -36,8 +36,8 @@ function Admin() {
           <li key={s.id} className="item">
             <div>
               <strong>{s.name}</strong>
-              <p>{s.address}, {s.city} · {s.phone}</p>
-              <p className="muted">{s._count.barbers} barbers · {s._count.bookings} bookings</p>
+              <p>{s.address}, {s.city}, {s.phone}</p>
+              <p className="muted">{s._count.barbers} barbers, {s._count.bookings} bookings</p>
             </div>
             <div className="actions">
               <span className={`badge ${s.status}`}>{{ PENDING: "Waiting", ACTIVE: "Active", SUSPENDED: "Paused" }[s.status]}</span>

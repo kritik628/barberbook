@@ -28,7 +28,7 @@ function BarbersTab({ shop, reloadShop }) {
           <li key={b.id} className={b.active ? "item" : "item off"}>
             <div>
               <strong>{b.name}{b.user?.role === "SHOP_OWNER" && " (owner)"}</strong>
-              <p>Login: {b.user?.phone ?? "none"}{!b.active && " · turned off"}</p>
+              <p>Login: {b.user?.phone ?? "none"}{!b.active && " (turned off)"}</p>
             </div>
             <div className="actions"><button onClick={() => toggle(b)}>{b.active ? "Turn off" : "Turn on"}</button></div>
           </li>

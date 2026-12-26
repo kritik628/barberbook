@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import BarberCard from "../components/BarberCard";
 import ServiceCard from "../components/ServiceCard";
+import Signboard from "../components/Signboard";
 import SlotPicker from "../components/SlotPicker";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -69,12 +70,16 @@ function ShopPage() {
   if (!shop) return <main className="page muted">Loading...</main>;
 
   return (
-    <main className="page">
-      <h1>{shop.name}</h1>
-      <p className="muted">{shop.address}, {shop.city} · <a href={`tel:+91${shop.phone}`}>{shop.phone}</a></p>
+    <main className="page booking">
+      <header>
+        <Signboard shop={shop} as="h1" />
+        <p>{shop.address}, {shop.city}. Call <a href={`tel:+91${shop.phone}`}>{shop.phone}</a></p>
+      </header>
+
+      <div>
 
       <h2>Choose a service</h2>
-      <div className="grid">
+      <div className="rates">
         {shop.services.map((s) => (
           <ServiceCard key={s.id} service={s} selected={s === service} onSelect={(id) => choose({ service: id, time: "" })} />
         ))}
@@ -82,7 +87,7 @@ function ShopPage() {
       {shop.services.length === 0 && <p className="muted">This shop has not added services yet.</p>}
 
       <h2>Choose a barber</h2>
-      <div className="grid">
+      <div className="barbers">
         {shop.barbers.map((b) => (
           <BarberCard key={b.id} barber={b} selected={b === barber} onSelect={(id) => choose({ barber: id, time: "" })} />
         ))}
@@ -100,11 +105,14 @@ function ShopPage() {
       {ready && !slotsLoad.error && <SlotPicker slots={slots} value={time} onSelect={(t) => choose({ time: t })} />}
       {slotsLoad.error && <p className="error" role="alert">{slotsLoad.error}</p>}
 
+      </div>
+
       <section className="summary">
         {ready && slot ? (
           <>
             <p><strong>{service.name}</strong> with {barber.name}</p>
-            <p>{formatDay(time)}, {formatTime(time)} · ₹{service.priceInr}</p>
+            <p>{formatDay(time)}, {formatTime(time)}</p>
+            <p className="total">₹{service.priceInr}</p>
             {shop.onlinePayments && (
               <div className="row">
                 <label className="choice"><input type="radio" name="pay" checked={payMode === "AT_SHOP"} onChange={() => setPayMode("AT_SHOP")} /> Pay at shop</label>

@@ -45,7 +45,7 @@ function TimeOffTab({ barbers }) {
           <li key={t.id} className="item">
             <div>
               <strong>{t.barber.name}</strong>
-              <p>{formatDay(t.startsAt)}, {formatTime(t.startsAt)} to {formatTime(t.endsAt)} {t.reason && `· ${t.reason}`}</p>
+              <p>{formatDay(t.startsAt)}, {formatTime(t.startsAt)} to {formatTime(t.endsAt)} {t.reason && `(${t.reason})`}</p>
             </div>
             <div className="actions"><button onClick={() => remove(t.id)}>Remove</button></div>
           </li>

@@ -7,6 +7,12 @@ export const formatTime = (iso) =>
 export const formatDay = (iso) =>
   new Date(iso).toLocaleDateString("en-IN", { ...zone, weekday: "short", day: "numeric", month: "short" });
 
+export function partOfDay(iso) {
+  const hour = Number(new Date(iso).toLocaleString("en-US", { ...zone, hour: "numeric", hourCycle: "h23" }));
+  if (hour < 12) return "Morning";
+  return hour < 17 ? "Afternoon" : "Evening";
+}
+
 // "2026-12-28" for today + n days, in India
 export const dayFromToday = (n) =>
   new Date(Date.now() + n * 86400000).toLocaleDateString("en-CA", zone);

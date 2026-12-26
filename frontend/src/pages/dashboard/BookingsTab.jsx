@@ -50,12 +50,12 @@ function BookingsTab({ shop, isOwner }) {
           return (
             <li key={b.id} className="item">
               <div>
-                <strong>{formatTime(b.startsAt)} · {b.customerName}</strong>
-                <p>{b.service.name} with {b.barber.name} · ₹{b.priceInr}{b.payment?.status === "PAID" && " (paid online)"}</p>
+                <strong>{formatTime(b.startsAt)}, {b.customerName}</strong>
+                <p>{b.service.name} with {b.barber.name}, ₹{b.priceInr}{b.payment?.status === "PAID" && " (paid online)"}</p>
                 {b.customerPhone && (
                   <p className="muted">
                     <a href={`tel:+91${b.customerPhone}`}>Call {b.customerPhone}</a>
-                    {" · "}
+                    {" or "}
                     <a href={`https://wa.me/91${b.customerPhone}`} target="_blank" rel="noreferrer">WhatsApp</a>
                   </p>
                 )}

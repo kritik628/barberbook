@@ -38,7 +38,7 @@ function MyBookings() {
             <li key={b.id} className="item">
               <div>
                 <strong>{formatDay(b.startsAt)}, {formatTime(b.startsAt)}</strong>
-                <p>{b.service.name} with {b.barber.name} · ₹{b.priceInr}</p>
+                <p>{b.service.name} with {b.barber.name}, ₹{b.priceInr}</p>
                 <p className="muted"><Link to={`/shop/${b.shop.slug}`}>{b.shop.name}</Link>, {b.shop.address}</p>
               </div>
               <div className="actions">
