@@ -1,67 +1,30 @@
-import { useState } from "react";
+import { Link, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import ServiceCard from "./components/ServiceCard";
-import BarberCard from "./components/BarberCard";
-import { services, barbers } from "./data";
+import RequireRole from "./components/RequireRole";
+import Admin from "./pages/Admin";
+import Dashboard from "./pages/Dashboard";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import MyBookings from "./pages/MyBookings";
+import Register from "./pages/Register";
+import RegisterShop from "./pages/RegisterShop";
+import ShopPage from "./pages/ShopPage";
 
 function App() {
-  const [selectedServiceId, setSelectedServiceId] = useState(null);
-  const [selectedBarberId, setSelectedBarberId] = useState(null);
-
-  // Derived data: computed from state, not stored
-  const selectedService = services.find((s) => s.id === selectedServiceId);
-  const selectedBarber = barbers.find((b) => b.id === selectedBarberId);
-
-  function handleSelectService(id) {
-    setSelectedServiceId(id);
-    setSelectedBarberId(null); // the old barber may not offer the new service
-  }
-
   return (
     <>
       <Navbar />
-      <main className="page">
-        <h2 id="services">Choose a service</h2>
-        <div className="grid">
-          {services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              service={service}
-              selected={service.id === selectedServiceId}
-              onSelect={handleSelectService}
-            />
-          ))}
-        </div>
-
-        <h2 id="barbers">Choose a barber</h2>
-        <div className="grid">
-          {barbers.map((barber) => {
-            const offersService = selectedService
-              ? barber.services.includes(selectedService.id)
-              : true;
-            return (
-              <BarberCard
-                key={barber.id}
-                barber={barber}
-                selected={barber.id === selectedBarberId}
-                disabled={!barber.available || !offersService}
-                onSelect={setSelectedBarberId}
-              />
-            );
-          })}
-        </div>
-
-        <section className="summary">
-          {selectedService && selectedBarber ? (
-            <p>
-              {selectedService.name} with {selectedBarber.name}: ₹{selectedService.price},{" "}
-              {selectedService.durationMin} min
-            </p>
-          ) : (
-            <p>Select a service and a barber to see your summary.</p>
-          )}
-        </section>
-      </main>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop/:slug" element={<ShopPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/register-shop" element={<RegisterShop />} />
+        <Route path="/my-bookings" element={<RequireRole roles={["CUSTOMER"]}><MyBookings /></RequireRole>} />
+        <Route path="/dashboard" element={<RequireRole roles={["BARBER", "SHOP_OWNER"]}><Dashboard /></RequireRole>} />
+        <Route path="/admin" element={<RequireRole roles={["PLATFORM_ADMIN"]}><Admin /></RequireRole>} />
+        <Route path="*" element={<main className="page"><h1>Page not found</h1><Link to="/">Go home</Link></main>} />
+      </Routes>
     </>
   );
 }

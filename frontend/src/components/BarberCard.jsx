@@ -1,12 +1,12 @@
-function BarberCard({ barber, selected, disabled, onSelect }) {
+function BarberCard({ barber, selected, onSelect }) {
   return (
     <button
+      type="button"
       className={selected ? "card selected" : "card"}
-      disabled={disabled}
+      aria-pressed={selected}
       onClick={() => onSelect(barber.id)}
     >
       <h3>{barber.name}</h3>
-      <p>{barber.available ? "Available" : "Unavailable"}</p>
     </button>
   );
 }
