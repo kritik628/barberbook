@@ -1,3 +1,4 @@
+<img width="942" height="461" alt="Screenshot 2026-12-27 131015" src="https://github.com/user-attachments/assets/6e641292-c9e2-46c0-882f-546ccd771f08" />
 # BarberBook
 
 Online booking for barber shops. Customers see free slots live and book one. Barbers and shop owners run their day from a phone.
