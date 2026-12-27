@@ -1,5 +1,6 @@
-<img width="942" height="461" alt="Screenshot 2026-12-27 131015" src="https://github.com/user-attachments/assets/6e641292-c9e2-46c0-882f-546ccd771f08" />
 # BarberBook
+
+<img width="942" height="461" alt="Screenshot 2026-12-27 131015" src="https://github.com/user-attachments/assets/6e641292-c9e2-46c0-882f-546ccd771f08" />
 
 Online booking for barber shops. Customers see free slots live and book one. Barbers and shop owners run their day from a phone.
 
@@ -24,11 +25,11 @@ If many people press "Book" for the same slot at the same moment, exactly one ge
 
 | Method | Result |
 | --- | --- |
-| | Check, then insert (no protection) | about 10 bookings for one slot | (no protection) | about 28 bookings for one slot |
-| | Exclusion constraint only | always 1 booking, but some runs had database deadlocks (up to 11 in 600 requests) | | always 1 booking, but around 10% of requests fail with a database deadlock |
+| Check, then insert (no protection) | about 10 bookings for one slot |
+| Exclusion constraint only | always 1 booking, but some runs had database deadlocks (up to 11 in 600 requests) |
 | **Lock + constraint (BarberBook)** | **20 of 20 rounds: 1 success (201) and 29 conflicts (409)** |
 
-Live updates reached 20 connected screens in about 16 ms (median), measured on my laptop with no internet delay. Run `npm run measure` in `backend` to measure on your own machine. 20 connected screens in 17 ms (median) and 21 ms (95th percentile), measured on one 2-core Linux machine with no internet delay. Run `npm run measure` in `backend` to measure on your own machine.
+Live updates reached 20 connected screens in about 16 ms (median), measured on my laptop with no internet delay. Run `npm run measure` in `backend` to measure on your own machine.
 
 ## Features
 
